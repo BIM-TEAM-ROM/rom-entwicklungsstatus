@@ -129,6 +129,7 @@ dialog::backdrop{background:rgba(16,38,58,.45)}
 .lmsg{color:#a3313a!important}
 .lbox .btn{justify-content:center}
 .card{cursor:default}
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:100%}.ub{font-size:12px;font-weight:600;padding:2px 9px;border-radius:12px;border:1px solid var(--pc);color:var(--pt);background:#fff;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -268,7 +269,7 @@ function render(){
     return`<section class="col${s.k==="erledigt"?" done":""}" data-s="${s.k}" style="--c:${s.c}" aria-label="${s.n}">
       <div class="colh"><span class="dot"></span>${s.n}<span class="n">${a.length}</span></div>
       ${a.map(r=>{const c=pcol[pjName(r)];return`<article class="card" tabindex="0" draggable="false" data-id="${esc(r.id)}" style="--pc:${c[0]};--pb:${c[1]};--pt:${c[2]}">
-        <span class="tag"><i></i>${esc(pjName(r))}</span>
+        <div class="tags"><span class="tag"><i></i>${esc(pjName(r))}</span>${r.bereich?`<span class="ub">${esc(r.bereich)}</span>`:""}</div>
         <h3>${esc(r.titel)}</h3>
         ${r.stand?`<p>${esc(r.stand)}</p>`:""}
         ${r.naechster&&s.k!=="erledigt"?`<div class="nx">${esc(r.naechster)}</div>`:""}
