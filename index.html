@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>ROM Entwicklungsstatus</title>
+<meta name="author" content="BIM Team ROM">
+<style>
+/* VOICE work
+   IDEA Kanban Plantafel: Spalten je Status, Karten je Vorhaben mit Projektetikett
+   PICTURE das Board selbst, volle Breite, am Handy wischbar
+   COLOUR ROM Hintergrund #EEF3F8, weiße Karten, ROM Blau, Statusfarben aus dem App Standard
+   TYPE Arial wie im ROM App Standard
+   LAYOUT Titel und Projektfilter in einer Zeile, darunter das Board */
+:root{--rom:#003463;--romblau:#0070c0;--accent:#00707f;--teal:#0a9396;--bg:#eef3f8;--card:#fff;--border:#dbe4ed;--line:#e3e9ef;--chip:#f3f7fa;--hover:#e9f0f6;--text:#10263a;--text-2:#2c4357;--muted:#5b6f82;--shadow-h:0 4px 14px rgba(11,35,65,.12)}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+[hidden]{display:none!important}
+body{font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.45;background:#f6f8fb;color:var(--text);overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,select,textarea{font:inherit;color:inherit;font-size:16px}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#fff;z-index:66}
+/* ===== ROM KOPFZEILE CSS ANFANG: Zeichen für Zeichen übernehmen. Keine Werte ändern, nichts ergänzen, nichts weglassen. ===== */
+.appbar{position:sticky;top:0;z-index:65;box-sizing:border-box;height:52px;margin:0;padding:0 12px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:12px;background:#ffffff;border-bottom:1px solid #dbe4ed;font-family:Arial,Helvetica,sans-serif;line-height:1}
+.appbar .ab-l{justify-self:start;display:flex;align-items:center;gap:8px;min-width:0}
+.appbar .ab-logo{display:block;flex:none;width:84px;height:32px;color:#003463;line-height:0}
+.appbar .ab-logo svg{display:block;width:84px;height:32px;min-width:84px;max-width:84px}
+.appbar .ab-c{justify-self:center;display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;max-width:100%;font-size:15px}
+.appbar .ab-app{font-size:15px;font-weight:700;color:#003463;white-space:nowrap}
+.appbar .ab-sep{flex:none;width:1px;height:22px;background:#dbe4ed}
+.appbar .ab-page{font-size:15px;font-weight:400;color:#5b6f82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appbar .ab-page .crumb{font-size:13px;color:#5b6f82}
+.appbar .ab-page .crumb:not(:empty)::after{content:" › "}
+.appbar .ab-r{justify-self:end;display:flex;align-items:center;justify-content:flex-end;gap:4px;position:relative}
+.appbar .ab-hub{font-size:13.5px;font-weight:600;color:#0070c0;text-decoration:none;white-space:nowrap;padding-right:10px;margin-right:4px;border-right:1px solid #dbe4ed}
+.appbar .ab-icon{flex:none;box-sizing:border-box;width:34px;height:34px;padding:0;margin:0;border:0;border-radius:4px;background:transparent;color:#10263a;display:flex;align-items:center;justify-content:center;font-size:0;cursor:pointer}
+.appbar .ab-icon:hover{background:#e9f0f6}
+.appbar .ab-icon svg{display:block;width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.appbar .ab-div{flex:none;width:1px;height:22px;margin:0 4px;background:#dbe4ed}
+.appbar .ab-help{flex:none;box-sizing:border-box;width:30px;height:30px;padding:0;margin:0;border:1px solid #dbe4ed;border-radius:50%;background:#ffffff;color:#003463;font:700 15px/1 Arial,Helvetica,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.appbar .ab-help:hover{background:#e9f0f6}
+.appbar .ab-avatar{flex:none;box-sizing:border-box;width:32px;height:32px;padding:0;margin:0 0 0 4px;border:0;border-radius:50%;background:#003463;color:#ffffff;font:700 12.5px/1 Arial,Helvetica,sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+.appbar .ab-avatar img{width:100%;height:100%;object-fit:cover}
+.appbar .ab-menu{display:none}
+@media (max-width:1180px){.appbar .ab-app,.appbar .ab-sep{display:none}}
+@media (max-width:900px){
+  .appbar{grid-template-columns:auto 1fr auto;padding:0 8px}
+  .appbar .ab-menu{display:flex}
+  .appbar .ab-logo,.appbar .ab-logo svg{width:64px;min-width:64px;max-width:64px;height:24px}
+  .appbar .ab-c{justify-self:start;justify-content:flex-start}
+  .appbar .ab-page .crumb{display:none}
+  .appbar .ab-tool{display:none}
+}
+@media print{
+  .appbar{position:static;border:0}
+  .appbar .ab-r,.appbar .ab-menu{display:none!important}
+}
+/* ===== ROM KOPFZEILE CSS ENDE ===== */
+.appbar{top:env(safe-area-inset-top,0px)}
+.acct{position:absolute;right:0;top:44px;width:260px;background:var(--card);border:1px solid var(--border);border-radius:2px;box-shadow:var(--shadow-h);padding:12px;display:flex;flex-direction:column;gap:8px;font-size:13px;z-index:90}
+.head{padding-block:22px 14px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+h1{font-size:26px;line-height:1.15;color:var(--rom)}
+.sub{color:var(--muted);font-size:14px;margin-top:4px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sel{min-height:40px;border:1px solid var(--border);border-radius:8px;background:#fff;padding:0 12px;font-size:15px;color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border:1px solid var(--border);border-radius:8px;background:var(--card);font-weight:700;color:var(--text-2)}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#005262}
+.board{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-block:4px 28px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));scroll-padding-left:24px;align-items:flex-start}
+.col{flex:0 0 272px;scroll-snap-align:start;background:#e4ebf2;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:140px;transition:background .15s}
+.col.over{background:#d3e4ef;outline:2px dashed var(--c)}
+.colh{display:flex;align-items:center;gap:8px;padding:4px 4px 6px;font-weight:700;font-size:14.5px;color:var(--text)}
+.colh .dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.colh .n{margin-left:auto;background:#fff;color:var(--text-2);border-radius:10px;padding:1px 9px;font-size:13px;font-variant-numeric:tabular-nums}
+.card{background:#fff;border-radius:10px;padding:12px 12px 10px;box-shadow:0 1px 2px rgba(16,38,58,.08),0 0 0 1px rgba(16,38,58,.04);text-align:left;width:100%;display:flex;flex-direction:column;gap:7px;cursor:pointer;border-left:5px solid var(--pc)}
+.card:hover{box-shadow:0 6px 16px rgba(11,35,65,.14)}
+.card.drag{opacity:.4}
+.tag{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 9px 3px 7px;border-radius:12px;background:var(--pb);color:var(--pt);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--pc);flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 24px 14px}
+.legend b{font-size:13px;color:var(--muted);margin-right:2px}
+.lg{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 13px;border-radius:17px;border:1px solid var(--border);background:#fff;font-size:13.5px;color:var(--text-2)}
+.lg i{width:10px;height:10px;border-radius:50%;background:var(--lc,#003463)}
+.lg:not([data-p=""]) i{display:block}
+.lg[data-p=""] i{display:none}
+.lg.on{background:var(--lb,#003463);border-color:var(--lc,#003463);color:var(--lt,#fff);font-weight:700}
+.lg[data-p=""].on{background:#003463;color:#fff}
+.card h3{font-size:15px;line-height:1.3;color:var(--text)}
+.card p{font-size:13.5px;color:var(--text-2);line-height:1.4}
+.card .nx{font-size:13px;color:var(--accent-text,#00606f);display:flex;gap:6px}
+.card .nx::before{content:"→";font-weight:700}
+.lks{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.lk{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 10px;border-radius:7px;background:#e3eef8;color:#003463;font-size:12.5px;font-weight:700;text-decoration:none}
+.lk:hover{background:#d0e2f2}
+.lk svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cf{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted);margin-top:2px}
+.who{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--text-2)}
+.av{width:22px;height:22px;border-radius:50%;background:var(--rom);color:#fff;font-size:10.5px;display:flex;align-items:center;justify-content:center;flex:none}
+.alt{color:#a3313a;font-weight:700}
+.add{font-size:13.5px;color:var(--muted);padding:8px;border-radius:8px;text-align:left}
+.add:hover{background:#fff;color:var(--text)}
+.emptyc{font-size:13px;color:#8597a8;text-align:center;padding:14px 6px;border:1px dashed #c7d3de;border-radius:8px}
+.col.done .card{opacity:.75}
+.hint{font-size:12.5px;color:var(--muted);padding:0 24px 24px}
+dialog{border:0;border-radius:12px;padding:0;width:min(520px,calc(100vw - 32px));max-height:calc(100svh - 32px);margin:auto;color:var(--text);box-shadow:0 20px 50px rgba(11,35,65,.3)}
+dialog::backdrop{background:rgba(16,38,58,.45)}
+.dh{background:var(--rom);color:#fff;padding:14px 18px;font-weight:700;font-size:16px}
+.db{padding:18px;display:grid;gap:12px;overflow:auto}
+.db label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.db input,.db select,.db textarea{border:1px solid var(--border);border-radius:8px;padding:9px 11px;background:#fff;width:100%}
+.db textarea{min-height:64px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.df{display:flex;justify-content:space-between;gap:8px;padding:12px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+.df .r{display:flex;gap:8px;margin-left:auto}
+.del{color:#a3313a;font-weight:700}
+.help p{font-size:14.5px;color:var(--text-2)}
+.help ol{padding-left:20px;font-size:14.5px;color:var(--text-2);display:grid;gap:6px}
+.msg{font-size:13px;color:#a3313a}
+.dots{display:none;justify-content:center;gap:6px;padding-bottom:16px}
+.dots i{width:7px;height:7px;border-radius:50%;background:#c7d3de}
+.dots i.on{background:var(--rom)}
+@media(min-width:1500px){.board{overflow-x:visible;flex-wrap:nowrap}.col{flex:1 1 0}}
+@media(max-width:600px){.legend{padding-inline:16px;flex-wrap:nowrap;overflow-x:auto}.lg{flex:none}.head{padding-inline:16px}.board{padding-inline:16px;scroll-padding-left:16px;gap:10px}.col{flex:0 0 calc(100vw - 48px)}.two{grid-template-columns:1fr}.dots{display:flex}.hint{padding-inline:16px}}
+@media print{.board{flex-wrap:wrap;overflow:visible}.tools{display:none}.card{break-inside:avoid}}
+.login{position:fixed;inset:0;z-index:200;background:#eef3f8;display:flex;align-items:center;justify-content:center;padding:16px}
+.lbox{background:#fff;border:1px solid #dbe4ed;border-radius:12px;box-shadow:0 20px 50px rgba(11,35,65,.15);padding:28px;width:min(380px,100%);display:grid;gap:12px}
+.lbox h2{color:#003463;font-size:22px}
+.lbox p{color:#5b6f82;font-size:14px}
+.lbox input[type=password]{border:1px solid #dbe4ed;border-radius:8px;padding:11px 12px;font-size:16px;width:100%}
+.keep{display:flex;gap:8px;align-items:center;font-size:14px;color:#2c4357}
+.lmsg{color:#a3313a!important}
+.lbox .btn{justify-content:center}
+.card{cursor:default}
+</style>
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="rom-logo" viewBox="15 14 158 59"><path fill="currentColor" d="M50.40,44.68c0-12.81,7.63-23.84,18.60-28.80H16.85v55.55h14.75V50.57h2.39 c4.61,0,6.67,1.40,8.16,7.99c1.56,6.92,3.05,11.21,3.87,12.85h1.06h14.10h3.97 C56.30,65.83,50.40,55.95,50.40,44.68z M35.60,39.86h-3.99V26.83c0.76-0.16,2.29-0.33,5.18-0.33 c5.840,0,8.24,2.39,8.24,6.51S41.78,39.86,35.60,39.86z M171.64,71.43H157.22l-0.65-19.94 c-0.24-6.26-0.33-13.68-0.33-22.33h-0.24c-1.73,7.33-4.03,15.66-5.85,21.76l-6.49,20.52h-11.62 c0,0-4.27-15.65-5.590-20.52c-1.59-5.90-3.13-14.17-4.45-21.76h-0.16c-0.55,7.89-1.33,15.40-1.79,22.33 c-0.33,4.98-0.90,19.94-0.90,19.94H98.85c8.87-5.59,14.77-15.48,14.77-26.75c0-12.81-7.63-23.84-18.60-28.80 h35.83c0,0,2.11,8.19,3.62,15.00c1.36,6.14,3.21,13.52,4.36,20.27h0.24c1.56-6.75,3.58-14.57,5.19-20.44 c1.51-5.52,5.01-14.83,5.01-14.83h19.53L171.64,71.43z M64.05,48.09c-0.20-1.10-0.32-2.24-0.32-3.41 c0-10.10,8.18-18.28,18.28-18.28c4.97,0,9.48,1.99,12.78,5.21c-7.40,0.85-10.62,3.59-16.89,9.66l-0.13,0.12 C71.61,47.37,70.91,48.04,64.05,48.09z M82.95,46.75c-5.93,5.74-8.34,8.07-15.75,8.64 c-0.80-1.11-1.49-2.32-2.03-3.60c7.46-0.22,9.03-1.74,15.20-7.71l0.13-0.12c6.26-6.06,8.66-8.38,17.10-8.83 c0.70,1.14,1.28,2.36,1.72,3.65c-8.31,0.18-9.95,1.77-16.23,7.85L82.95,46.75z M100.16,42.47 c0.08,0.72,0.13,1.46,0.13,2.21c0,10.1-8.18,18.28-18.28,18.28c-4.43,0-8.49-1.570-11.65-4.19 c6.25-1.02,9.40-3.75,15.18-9.35l0.13-0.12C91.91,43.25,92.67,42.52,100.16,42.47z"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><path d="M6 14h12v7H6z"/></symbol>
+</defs></svg>
+<!-- ===== ROM KOPFZEILE HTML ANFANG: Zeichen für Zeichen übernehmen. Ändern darf man nur die Texte in appName, crumb (Bereich, leer auf der Übersicht) und pageTitle (Seite). Knöpfe zeigen nur Symbole, nie Text. ===== -->
+<header class="appbar" id="appbar">
+  <div class="ab-l">
+    <button class="ab-icon ab-menu" id="menuBtn" type="button" title="Menü" aria-label="Menü"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <a class="ab-logo" id="appLogo" href="#start" title="Zur Übersicht" aria-label="Zur Übersicht"><svg width="84" height="32" role="img" aria-label="ROM Logo"><use href="#rom-logo"/></svg></a>
+  </div>
+  <div class="ab-c">
+    <span class="ab-app" id="appName">ROM Entwicklungsstatus</span>
+    <span class="ab-sep" aria-hidden="true"></span>
+    <span class="ab-page"><span class="crumb" id="crumb"></span><span id="pageTitle">Alle Projekte</span></span>
+  </div>
+  <div class="ab-r">
+    <a class="ab-hub" id="hubLink" hidden></a>
+    <!-- Hier dürfen nur abgestimmte Seitenwerkzeuge stehen, im selben Aufbau wie Drucken: <button class="ab-icon ab-tool" title="..." aria-label="..."><svg aria-hidden="true"><use href="#..."/></svg></button> -->
+    <button class="ab-icon ab-tool" id="printBtn" type="button" title="Drucken oder als PDF speichern" aria-label="Drucken"><svg aria-hidden="true"><use href="#i-print"/></svg></button>
+    <span class="ab-div ab-tool" aria-hidden="true"></span>
+    <button class="ab-help" id="helpBtn" type="button" title="Hilfe zu dieser Seite (F1)" aria-label="Hilfe">?</button>
+    <button class="ab-avatar" id="avatarBtn" type="button" title="Konto" aria-label="Konto"><span id="avatarIn">?</span></button>
+    <div class="acct" id="acct" hidden>
+      <b>Konto auf diesem Rechner</b>
+      <small>Angemeldet auf diesem Gerät.</small>
+      <button class="btn" id="logoutBtn" type="button">Abmelden</button>
+      <input id="acctName" hidden>
+      <div style="text-align:right"><button class="btn small primary" id="acctOk" type="button">Schließen</button></div>
+    </div>
+  </div>
+</header>
+<!-- ===== ROM KOPFZEILE HTML ENDE ===== -->
+<div class="login" id="login" hidden><form class="lbox" id="lForm">
+  <svg width="84" height="32" style="color:#003463"><use href="#rom-logo"/></svg>
+  <h2>ROM Entwicklungsstatus</h2><p>Bitte Passwort eingeben.</p>
+  <input type="password" id="lPw" autocomplete="current-password" aria-label="Passwort" required>
+  <label class="keep"><input type="checkbox" id="lKeep" checked> Auf diesem Gerät merken</label>
+  <p class="lmsg" id="lMsg" hidden></p>
+  <button class="btn primary" id="lBtn" type="submit">Öffnen</button>
+</form></div>
+<main>
+  <div class="head">
+    <div><h1>Entwicklungsstatus aller Projekte</h1><p class="sub" id="sub">Wird geladen …</p></div>
+    <div class="tools">
+      <select class="sel" id="pjSel" aria-label="Projekt wählen" hidden></select>
+      <button class="btn primary" id="neuBtn" type="button">+ Neue Karte</button>
+    </div>
+  </div>
+  <div class="legend" id="legend" role="group" aria-label="Bereich wählen"></div>
+  <div class="board" id="board"></div>
+  <div class="dots" id="dots"></div>
+  <p class="hint">Karte antippen zum Ändern. Am PC Karten mit der Maus in eine andere Spalte ziehen.</p>
+</main>
+<dialog id="dlg">
+  <form id="frm" method="dialog">
+    <div class="dh" id="dlgT">Eintrag</div>
+    <div class="db">
+      <div class="two">
+        <label>Projekt<input id="fProjekt" list="pjListe" required></label>
+        <label>Status<select id="fStatus"></select></label>
+      </div>
+      <datalist id="pjListe"></datalist>
+      <label>Titel<input id="fTitel" required></label>
+      <label>Stand (ein Satz)<textarea id="fStand"></textarea></label>
+      <label>Nächster Schritt<input id="fNaechster"></label>
+      <label>Wer ist dran<input id="fWer" placeholder="Stefan, BIM Team, Zech IT …"></label>
+      <p class="msg" id="fMsg" hidden></p>
+    </div>
+    <div class="df"><button type="button" class="del" id="fDel">Löschen</button><div class="r"><button type="button" class="btn" id="fAbbr">Abbrechen</button><button type="submit" class="btn primary" id="fOk">Speichern</button></div></div>
+  </form>
+</dialog>
+<dialog id="hilfe">
+  <div class="dh">Hilfe zum Entwicklungsstatus</div>
+  <div class="db help">
+    <p>Jede Karte ist ein Vorhaben mit Projekt, Stand, nächstem Schritt und wer dran ist.</p>
+    <ol>
+      <li>Oben rechts ein Projekt wählen oder alle anzeigen.</li>
+      <li>Jede Spalte ist ein Status. Am Handy seitlich wischen.</li>
+      <li>Karte antippen, um sie zu ändern oder zu löschen. Am PC Karten in eine andere Spalte ziehen.</li>
+      <li>Rotes Datum: seit mehr als 7 Tagen keine Änderung.</li>
+    </ol>
+    <p>Die Karten werden aus allen Projekten automatisch gepflegt.</p>
+  </div>
+  <div class="df"><div class="r"><button type="button" class="btn primary" id="hilfeZu">Schließen</button></div></div>
+</dialog>
+<script src="crypto.js"></script>
+<script>
+{
+const ST=[
+ {k:"planung",n:"In Planung",c:"#7f98b0"},
+ {k:"arbeit",n:"In Arbeit",c:"#00707f"},
+ {k:"pruefung_team",n:"Prüfung BIM Team",c:"#0070c0"},
+ {k:"pruefung_extern",n:"Prüfung extern",c:"#2b78b5"},
+ {k:"andere",n:"Wartet auf andere",c:"#c0393f"},
+ {k:"mich",n:"Wartet auf Stefan Mikerevic",c:"#d39b1c"},
+ {k:"pausiert",n:"Pausiert",c:"#9aabba"},
+ {k:"erledigt",n:"Erledigt",c:"#16795f"}];
+const SM=Object.fromEntries(ST.map(s=>[s.k,s]));
+const ALIAS={pruefung:"pruefung_team",uebergeben:"pruefung_extern"};
+const stOf=r=>{const s=ALIAS[r.status]||r.status;return SM[s]?s:"planung"};
+const BER=[[/allgemein/i,"#c0393f","#fbe3e4","#a3313a"],[/revit/i,"#0070c0","#e3eef8","#003463"],[/ifc/i,"#16795f","#dcf3ea","#11624d"],[/pr(ä|ae)sentation|schreiber|video|word/i,"#6a4fa3","#ece6f6","#4d3680"],[/power ?bi|dalux/i,"#d39b1c","#fdf0d9","#8a5508"],[/tools|rechenhilfe/i,"#00707f","#dff1f2","#00606f"]];
+const PC=[["#5b6f82","#eef2f6","#2c4357"],["#c4532d","#fbe9e2","#8f3a1d"],["#2b78b5","#e3eef8","#1d5a8a"]];
+const colOf=(p,i)=>{const b=BER.find(x=>x[0].test(p));return b?b.slice(1):PC[i%PC.length]};
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+let rows=[],pj="",col=null,editId=null,ready=false,dragId=null;
+try{pj=localStorage.getItem("romst_pj")||""}catch(e){}
+const pjName=r=>r.projekt||"Ohne Projekt";
+const fmt=d=>{const p=String(d||"").slice(0,10).split("-");return p.length===3?`${p[2]}.${p[1]}.`:""};
+const alt=d=>{const t=Date.parse(String(d).slice(0,10));return !isNaN(t)&&Date.now()-t>7*864e5};
+const ini=w=>String(w||"?").split(/\s+/).filter(Boolean).map(x=>x[0]).slice(0,2).join("").toUpperCase()||"?";
+const safe=u=>{u=String(u||"");return /^(apps|docs|pakete)\/[A-Za-z0-9_.\-]+$/.test(u)||/^https:\/\//.test(u)?u:""};
+function lk(r){const a=[];const h=safe(r.html),z=safe(r.paket);
+  if(h)a.push(`<a class="lk" href="${esc(h)}">${ICO_OPEN}${esc(r.html_text||"App öffnen")}</a>`);
+  (Array.isArray(r.links)?r.links:[]).forEach(l=>{const u=safe(l&&l.u);if(u)a.push(`<a class="lk" href="${esc(u)}">${ICO_OPEN}${esc(l.t||"Öffnen")}</a>`)});
+  if(z)a.push(`<a class="lk dl" href="${esc(z)}" data-dl="${esc(z)}">${ICO_DL}${esc(r.paket_text||"Paket laden")}</a>`);
+  return a.length?`<div class="lks">${a.join("")}</div>`:""}
+const ICO_OPEN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+const ICO_DL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
+function render(){
+  const pjs=[...new Set(rows.map(pjName))].sort((a,b)=>a.localeCompare(b,"de"));
+  if(pj&&!pjs.includes(pj))pj="";
+  const pcol=Object.fromEntries(pjs.map((p,i)=>[p,colOf(p,i)]));
+  $("legend").innerHTML=`<button class="lg${pj?"":" on"}" type="button" data-p="">Alle</button>`+pjs.map(p=>{const c=pcol[p];return`<button class="lg${p===pj?" on":""}" type="button" data-p="${esc(p)}" style="--lc:${c[0]};--lb:${c[1]};--lt:${c[2]}"><i></i>${esc(p)}</button>`}).join("");
+  $("pjSel").innerHTML=`<option value="">Alle Projekte (${pjs.length})</option>`+pjs.map(p=>`<option value="${esc(p)}"${p===pj?" selected":""}>${esc(p)}</option>`).join("");
+  $("pjListe").innerHTML=pjs.map(p=>`<option value="${esc(p)}">`).join("");
+  $("pageTitle").textContent=pj||"Alle Projekte";
+  const vis=rows.filter(r=>!pj||pjName(r)===pj);
+  const offen=vis.filter(r=>r.status!=="erledigt").length,mich=vis.filter(r=>r.status==="mich").length;
+  $("sub").textContent=!ready?"Wird geladen …":`${offen} offen, ${mich} ${mich===1?"wartet":"warten"} auf Stefan Mikerevic`;
+  $("board").innerHTML=ST.map(s=>{
+    const a=vis.filter(r=>stOf(r)===s.k).sort((x,y)=>String(y.geaendert).localeCompare(String(x.geaendert)));
+    return`<section class="col${s.k==="erledigt"?" done":""}" data-s="${s.k}" style="--c:${s.c}" aria-label="${s.n}">
+      <div class="colh"><span class="dot"></span>${s.n}<span class="n">${a.length}</span></div>
+      ${a.map(r=>{const c=pcol[pjName(r)];return`<article class="card" tabindex="0" draggable="false" data-id="${esc(r.id)}" style="--pc:${c[0]};--pb:${c[1]};--pt:${c[2]}">
+        <span class="tag"><i></i>${esc(pjName(r))}</span>
+        <h3>${esc(r.titel)}</h3>
+        ${r.stand?`<p>${esc(r.stand)}</p>`:""}
+        ${r.naechster&&s.k!=="erledigt"?`<div class="nx">${esc(r.naechster)}</div>`:""}
+        
+        <div class="cf"><span class="who"><span class="av">${esc(ini(r.wer))}</span>${esc(r.wer||"offen")}</span><span class="${alt(r.geaendert)&&!["erledigt","pausiert"].includes(s.k)?"alt":""}">${fmt(r.geaendert)}</span></div>
+      </article>`}).join("")||(ready?`<div class="emptyc">Keine Karten</div>`:"")}
+      
+    </section>`}).join("");
+  $("dots").innerHTML=ST.map((s,i)=>`<i${i===0?' class="on"':""}></i>`).join("");
+}
+$("pjSel").onchange=e=>{pj=e.target.value;try{localStorage.setItem("romst_pj",pj)}catch(x){}render()};
+$("legend").onclick=e=>{const b=e.target.closest(".lg");if(!b)return;pj=b.dataset.p;try{localStorage.setItem("romst_pj",pj)}catch(x){}render()};
+$("board").addEventListener("scroll",()=>{const b=$("board"),w=b.querySelector(".col")?.offsetWidth||1,i=Math.round(b.scrollLeft/(w+10));[...$("dots").children].forEach((d,j)=>d.className=j===i?"on":"")},{passive:true});
+$("fStatus").innerHTML=ST.map(s=>`<option value="${s.k}">${s.n}</option>`).join("");
+function openDlg(r,st){editId=r?r.id:null;$("dlgT").textContent=r?"Karte ändern":"Neue Karte";
+  $("fProjekt").value=r?r.projekt||"":(pj||"");$("fStatus").value=r?stOf(r):(st||"planung");$("fTitel").value=r?r.titel||"":"";
+  $("fStand").value=r?r.stand||"":"";$("fNaechster").value=r?r.naechster||"":"";$("fWer").value=r?r.wer||"":"";
+  $("fDel").hidden=!r;$("fMsg").hidden=true;$("fOk").disabled=!col;if(!col){$("fMsg").textContent="Ändern ist in dieser Ansicht nicht möglich.";$("fMsg").hidden=false}
+  $("dlg").showModal()}
+$("board").onclick=async e=>{const d=e.target.closest("[data-dl]");if(d){e.preventDefault();const u=d.dataset.dl;const lbl=d.lastChild.textContent;
+    try{const dl=null;if(!dl)throw 0;d.lastChild.textContent="Wird geladen …";const bl=await (await fetch(u)).blob();await dl.save({filename:u.split("/").pop(),data:bl})}
+    catch(x){d.lastChild.textContent="Laden nicht möglich";setTimeout(()=>d.lastChild.textContent=lbl,3000);return}d.lastChild.textContent=lbl;return}
+  if(e.target.closest(".lk"))return;const c=e.target.closest(".card");return};
+$("board").onkeydown=e=>{if(e.key==="Enter"){const c=e.target.closest(".card");if(c)openDlg(rows.find(r=>r.id===c.dataset.id))}};
+$("board").addEventListener("dragstart",e=>{const c=e.target.closest(".card");if(!c)return;dragId=c.dataset.id;c.classList.add("drag");try{e.dataTransfer.setData("text/plain",dragId);e.dataTransfer.effectAllowed="move"}catch(x){}});
+$("board").addEventListener("dragend",e=>{dragId=null;document.querySelectorAll(".drag,.over").forEach(x=>x.classList.remove("drag","over"))});
+$("board").addEventListener("dragover",e=>{const c=e.target.closest(".col");if(!c||!dragId)return;e.preventDefault();document.querySelectorAll(".over").forEach(x=>x!==c&&x.classList.remove("over"));c.classList.add("over")});
+$("board").addEventListener("drop",async e=>{const c=e.target.closest(".col");if(!c||!dragId||!col)return;e.preventDefault();const r=rows.find(x=>x.id===dragId),s=c.dataset.s;c.classList.remove("over");
+  if(!r||stOf(r)===s)return;const old=r.status;r.status=s;render();
+  
+  try{await col.doc(r.id).update({status:s,geaendert:new Date().toISOString().slice(0,10)})}catch(x){r.status=old;render();$("sub").textContent="Verschieben hat nicht geklappt. Du hast hier vermutlich nur Leserechte."}});
+$("neuBtn").onclick=()=>openDlg(null);
+$("fAbbr").onclick=()=>$("dlg").close();
+$("frm").onsubmit=async e=>{e.preventDefault();if(!col)return;
+  const d={projekt:$("fProjekt").value.trim(),status:$("fStatus").value,titel:$("fTitel").value.trim(),stand:$("fStand").value.trim(),naechster:$("fNaechster").value.trim(),wer:$("fWer").value.trim(),geaendert:new Date().toISOString().slice(0,10)};
+  try{$("fOk").disabled=true;if(editId)await col.doc(editId).set(d);else await col.add(d);$("dlg").close()}
+  catch(x){$("fMsg").textContent="Speichern hat nicht geklappt. Du hast hier vermutlich nur Leserechte.";$("fMsg").hidden=false}
+  finally{$("fOk").disabled=false}};
+let delArm=false;
+$("fDel").onclick=async()=>{if(!delArm){delArm=true;$("fDel").textContent="Wirklich löschen?";setTimeout(()=>{delArm=false;$("fDel").textContent="Löschen"},4000);return}
+  try{await col.doc(editId).delete();$("dlg").close()}catch(x){$("fMsg").textContent="Löschen hat nicht geklappt.";$("fMsg").hidden=false}};
+$("helpBtn").onclick=()=>$("hilfe").showModal();$("hilfeZu").onclick=()=>$("hilfe").close();
+document.addEventListener("keydown",e=>{if(e.key==="F1"){e.preventDefault();$("hilfe").showModal()}});
+$("printBtn").onclick=()=>{try{window.print()}catch(e){}};
+$("avatarBtn").onclick=()=>{$("acct").hidden=!$("acct").hidden};
+$("acctOk").onclick=()=>{$("acct").hidden=true};
+$("menuBtn").hidden=true;
+render();
+$("neuBtn").hidden=true;
+document.querySelector(".hint").textContent="Nur Ansicht. Wird automatisch aktualisiert.";
+$("board").querySelectorAll;
+const IDB=()=>new Promise((ok,no)=>{try{const r=indexedDB.open("romstatus",1);r.onupgradeneeded=()=>r.result.createObjectStore("k");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
+const idbGet=async()=>{try{const d=await IDB();return await new Promise(ok=>{const q=d.transaction("k").objectStore("k").get("priv");q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}};
+const idbSet=async v=>{try{const d=await IDB();await new Promise(ok=>{const t=d.transaction("k","readwrite");v?t.objectStore("k").put(v,"priv"):t.objectStore("k").delete("priv");t.oncomplete=ok;t.onerror=ok})}catch(e){}};
+let priv=null,keys=null;
+async function load(){const r=await fetch("data.enc.json?ts="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const d=await RC.decrypt(priv,await r.json());
+  rows=d.rows||[];ready=true;render();const t=new Date(d.t);$("sub").textContent+=`. Aktualisiert ${t.toLocaleDateString("de-DE")} ${t.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}`}
+function showLogin(msg){$("login").hidden=false;$("lMsg").textContent=msg||"";$("lMsg").hidden=!msg;setTimeout(()=>$("lPw").focus(),50)}
+$("lForm").onsubmit=async e=>{e.preventDefault();$("lBtn").disabled=true;$("lBtn").textContent="Prüfe …";
+  try{if(!keys)keys=await (await fetch("keys.json",{cache:"no-store"})).json();priv=await RC.unlock(keys,$("lPw").value);
+    if($("lKeep").checked)await idbSet(priv);$("lPw").value="";$("login").hidden=true;await load()}
+  catch(x){showLogin(priv?"Daten konnten nicht geladen werden.":"Passwort stimmt nicht.");priv=null}
+  finally{$("lBtn").disabled=false;$("lBtn").textContent="Öffnen"}};
+$("logoutBtn").onclick=async()=>{await idbSet(null);priv=null;rows=[];ready=false;render();$("acct").hidden=true;showLogin("Abgemeldet.")};
+(async()=>{priv=await idbGet();if(!priv)return showLogin();try{await load()}catch(e){priv=null;showLogin("Bitte neu anmelden.")}})();
+setInterval(()=>{if(priv&&document.visibilityState==="visible")load().catch(()=>{})},300000);
+}
+</script>
+</body></html>
