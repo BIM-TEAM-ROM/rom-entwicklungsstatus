@@ -7,6 +7,7 @@
 <input type="text" id="un" name="username" autocomplete="username" value="rom-entwicklungsstatus" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px">
 <input id="pw" name="new-password" type="password" autocomplete="new-password" minlength="16" placeholder="Neues Passwort" required>
 <label class="n"><input type="checkbox" id="show" style="width:auto"> Passwort anzeigen</label>
+<p id="pwShow" hidden style="font-family:monospace;font-size:16px;word-break:break-all;background:#f6f8fb;border:1px solid #dbe4ed;border-radius:8px;padding:10px;margin:0"></p>
 <button class="s" id="gen" type="button">Passwort erzeugen</button>
 <p><b>2.</b> Schlüsseldatei erzeugen. Das iPhone fragt dabei, ob es das Passwort speichern soll (Name: rom-entwicklungsstatus).</p>
 <button id="mk" type="submit">Schlüsseldatei erzeugen</button></form>
@@ -17,8 +18,9 @@
 <p class="n"><b>Passwort ändern:</b> Diese Seite erneut öffnen, neues Passwort eintragen, neue Schlüsseldatei erzeugen und weitergeben. Ab dem nächsten Abgleich gilt nur noch das neue Passwort. Alle gemerkten Anmeldungen auf anderen Geräten werden dann automatisch ungültig und fragen das neue Passwort ab.</p></div>
 <script src="crypto.js"></script><script>
 const $=i=>document.getElementById(i);
-$("show").onchange=e=>{$("pw").type=e.target.checked?"text":"password"};
-$("gen").onclick=()=>{$("pw").type="text";$("show").checked=true;const a="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";const r=crypto.getRandomValues(new Uint32Array(24));let s="";r.forEach((v,i)=>{s+=a[v%a.length];if(i%6===5&&i<23)s+=" "});$("pw").value=s.replace(/ /g,".")};
+const upd=()=>{const on=$("show").checked;$("pwShow").hidden=!on;$("pwShow").textContent=$("pw").value||"(noch leer)"};
+$("show").onchange=upd;$("pw").addEventListener("input",upd);$("pw").addEventListener("change",upd);
+$("gen").onclick=()=>{$("show").checked=true;const a="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";const r=crypto.getRandomValues(new Uint32Array(24));let s="";r.forEach((v,i)=>{s+=a[v%a.length];if(i%6===5&&i<23)s+=" "});$("pw").value=s.replace(/ /g,".");upd()};
 $("f").onsubmit=async e=>{e.preventDefault();const pw=$("pw").value;if(pw.length<16){$("st").textContent="Bitte mindestens 16 Zeichen.";return}$("st").textContent="Erzeuge …";$("out").value=JSON.stringify(await RC.makeKeys(pw));$("st").textContent="Fertig. Jetzt kopieren."};
 $("cp").onclick=async()=>{try{await navigator.clipboard.writeText($("out").value);$("st").textContent="Kopiert."}catch(e){$("out").select();$("st").textContent="Bitte mit Strg+C kopieren."}};
 </script></body></html>
