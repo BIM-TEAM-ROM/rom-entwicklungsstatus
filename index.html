@@ -325,14 +325,18 @@ const IDB=()=>new Promise((ok,no)=>{try{const r=indexedDB.open("romstatus",1);r.
 const idbGet=async()=>{try{const d=await IDB();return await new Promise(ok=>{const q=d.transaction("k").objectStore("k").get("priv");q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}};
 const idbSet=async v=>{try{const d=await IDB();await new Promise(ok=>{const t=d.transaction("k","readwrite");v?t.objectStore("k").put(v,"priv"):t.objectStore("k").delete("priv");t.oncomplete=ok;t.onerror=ok})}catch(e){}};
 let priv=null,keys=null;
+const APP=(()=>{const m=decodeURIComponent(location.hash).match(/^#app=(apps\/[A-Za-z0-9_\-\/]+\.enc\.json)$/);return m&&!m[1].includes("..")?m[1]:null})();let appDone=false;
+async function openApp(){$("sub").textContent="App wird geladen und entschlüsselt …";const r=await fetch(APP+"?ts="+Date.now(),{cache:"no-store"});if(!r.ok){$("sub").textContent="App nicht gefunden.";return}
+  let d;try{d=await RC.decrypt(priv,await r.json())}catch(e){$("sub").textContent="App ist mit einem alten Passwort verschlüsselt und muss neu hochgeladen werden.";return}
+  document.open();document.write(d.html);document.close()}
 async function load(){const r=await fetch("data.enc.json?ts="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const box=await r.json();let d;try{d=await RC.decrypt(priv,box)}catch(e){throw "key"}
-  rows=d.rows||[];ready=true;render();const t=new Date(d.t);$("sub").textContent+=`. Aktualisiert ${t.toLocaleDateString("de-DE")} ${t.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}`}
+  rows=d.rows||[];ready=true;render();const t=new Date(d.t);$("sub").textContent+=`. Aktualisiert ${t.toLocaleDateString("de-DE")} ${t.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}`;if(APP&&!appDone){appDone=true;await openApp()}}
 function showLogin(msg){$("login").hidden=false;$("lMsg").textContent=msg||"";$("lMsg").hidden=!msg;setTimeout(()=>$("lPw").focus(),50)}
 $("lForm").onsubmit=async e=>{e.preventDefault();$("lBtn").disabled=true;$("lBtn").textContent="Prüfe …";
   try{if(!keys)keys=await (await fetch("keys.json",{cache:"no-store"})).json();priv=await RC.unlock(keys,$("lPw").value);
     if($("lKeep").checked)await idbSet(priv);$("lPw").value="";$("login").hidden=true;await load()}
   catch(x){showLogin(priv?"Daten konnten nicht geladen werden.":"Passwort stimmt nicht.");priv=null}
-  finally{$("lBtn").disabled=false;$("lBtn").textContent="Öffnen"}};
+  finally{const b=$("lBtn");if(b){b.disabled=false;b.textContent="Öffnen"}}};
 $("logoutBtn").onclick=async()=>{await idbSet(null);priv=null;rows=[];ready=false;render();$("acct").hidden=true;showLogin("Abgemeldet.")};
 (async()=>{priv=await idbGet();if(!priv)return showLogin();try{await load()}catch(e){if(e==="key")return relog();priv=null;showLogin("Daten konnten nicht geladen werden.")}})();
 const relog=async()=>{await idbSet(null);priv=null;keys=null;rows=[];ready=false;render();showLogin("Das Passwort wurde geändert. Bitte mit dem neuen Passwort anmelden.")};
