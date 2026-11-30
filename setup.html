@@ -1,26 +1,30 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>ROM Entwicklungsstatus Einrichtung</title>
 <style>body{font:15px/1.5 Arial,Helvetica,sans-serif;background:#eef3f8;color:#10263a;margin:0;padding:24px 16px}.b{max-width:560px;margin:0 auto;background:#fff;border:1px solid #dbe4ed;border-radius:12px;padding:24px;display:grid;gap:12px}h1{color:#003463;font-size:22px;margin:0}input,textarea{font:inherit;font-size:16px;border:1px solid #dbe4ed;border-radius:8px;padding:10px;width:100%;box-sizing:border-box}textarea{height:140px;font-family:monospace;font-size:12px}button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:11px 16px;background:#00707f;color:#fff;cursor:pointer}button.s{background:#e3eef8;color:#003463}.n{color:#5b6f82;font-size:13.5px}.w{background:#fdf0d9;color:#8a5508;padding:10px;border-radius:8px;font-size:14px}</style></head><body>
-<div class="b"><h1>ROM Entwicklungsstatus einrichten</h1>
-<p>Für die Ersteinrichtung und für jeden Passwortwechsel. Das Passwort bleibt auf diesem Gerät, es wird nirgends gespeichert oder verschickt.</p>
-<p><b>1.</b> Passwort eintragen. Auf dem iPhone ins Feld tippen und "Starkes Passwort verwenden" wählen, oder unten eins erzeugen. Mindestens 16 Zeichen.</p>
-<form id="f" method="post" action="#" autocomplete="on">
+<div class="b"><h1>ROM Entwicklungsstatus: Passwort festlegen</h1>
+<p class="w"><b>Wichtig:</b> Es gilt immer das Passwort der zuletzt geschickten Schlüsseldatei. Ein neu erzeugtes Passwort gilt erst, wenn du dazu eine neue Schlüsseldatei erzeugst und schickst. Solange nichts geschickt wird, ändert sich nichts.</p>
+<p class="n">Nutze diese Seite für die Ersteinrichtung und jedes Mal, wenn du das Passwort ändern willst. Der Ablauf ist beide Male gleich.</p>
+<form id="f" method="post" action="#" autocomplete="on" style="display:grid;gap:12px">
 <input type="text" id="un" name="username" autocomplete="username" value="rom-entwicklungsstatus" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px">
+<h2 style="font-size:17px;margin:8px 0 0;color:#003463">Schritt 1: Passwort wählen</h2>
+<p class="n" style="margin:0">Ins Feld tippen. Das iPhone schlägt "Starkes Passwort" vor. Alternativ einmal auf "Passwort erzeugen" tippen. Mindestens 16 Zeichen.</p>
 <input id="pw" name="new-password" type="password" autocomplete="new-password" minlength="16" placeholder="Neues Passwort" required>
 <label class="n"><input type="checkbox" id="show" style="width:auto"> Passwort anzeigen</label>
 <p id="pwShow" hidden style="font-family:monospace;font-size:16px;word-break:break-all;background:#f6f8fb;border:1px solid #dbe4ed;border-radius:8px;padding:10px;margin:0"></p>
-<button class="s" id="gen" type="button">Passwort erzeugen</button>
-<p><b>2.</b> Schlüsseldatei erzeugen. Das iPhone fragt dabei, ob es das Passwort speichern soll (Name: rom-entwicklungsstatus).</p>
-<button id="mk" type="submit">Schlüsseldatei erzeugen</button></form>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="s" id="gen" type="button">Passwort erzeugen</button><button class="s" id="cpw" type="button">Passwort kopieren</button></div>
+<h2 style="font-size:17px;margin:8px 0 0;color:#003463">Schritt 2: Speichern und Schlüsseldatei erzeugen</h2>
+<p class="n" style="margin:0">Ein Tipp auf den Knopf macht beides. Das iPhone fragt, ob es das Passwort speichern soll (Name rom-entwicklungsstatus). Mit "Speichern" bestätigen. Fragt es nicht, das Passwort oben kopieren und von Hand in der Passwörter App ablegen.</p>
+<button id="mk" type="submit">Passwort speichern und Schlüsseldatei erzeugen</button></form>
+<h2 style="font-size:17px;margin:8px 0 0;color:#003463">Schritt 3: Schlüsseldatei schicken</h2>
 <textarea id="out" readonly placeholder="Hier erscheint der Inhalt von keys.json"></textarea>
-<button class="s" id="cp" type="button">Inhalt kopieren</button>
-<p class="w">Der Inhalt enthält kein Passwort. Ihn im Repo als Datei keys.json hochladen oder im Chat weitergeben.</p>
-<p class="n" id="st"></p>
-<p class="n"><b>Passwort ändern:</b> Diese Seite erneut öffnen, neues Passwort eintragen, neue Schlüsseldatei erzeugen und weitergeben. Ab dem nächsten Abgleich gilt nur noch das neue Passwort. Alle gemerkten Anmeldungen auf anderen Geräten werden dann automatisch ungültig und fragen das neue Passwort ab.</p></div>
+<button class="s" id="cp" type="button">Schlüsseldatei kopieren</button>
+<p class="n" style="margin:0">Den kopierten Inhalt im Chat schicken. Er enthält kein Passwort. Ab dem nächsten Abgleich gilt dann das neue Passwort, und alle gemerkten Anmeldungen müssen es neu eingeben.</p>
+<p class="n" id="st" style="font-weight:700"></p></div>
 <script src="crypto.js"></script><script>
-const $=i=>document.getElementById(i);
+const $=i=>document.getElementById(i);let made=false;
 const upd=()=>{const on=$("show").checked;$("pwShow").hidden=!on;$("pwShow").textContent=$("pw").value||"(noch leer)"};
 $("show").onchange=upd;$("pw").addEventListener("input",upd);$("pw").addEventListener("change",upd);
-$("gen").onclick=()=>{$("show").checked=true;const a="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";const r=crypto.getRandomValues(new Uint32Array(24));let s="";r.forEach((v,i)=>{s+=a[v%a.length];if(i%6===5&&i<23)s+=" "});$("pw").value=s.replace(/ /g,".");upd()};
-$("f").onsubmit=async e=>{e.preventDefault();const pw=$("pw").value;if(pw.length<16){$("st").textContent="Bitte mindestens 16 Zeichen.";return}$("st").textContent="Erzeuge …";$("out").value=JSON.stringify(await RC.makeKeys(pw));$("st").textContent="Fertig. Jetzt kopieren."};
-$("cp").onclick=async()=>{try{await navigator.clipboard.writeText($("out").value);$("st").textContent="Kopiert."}catch(e){$("out").select();$("st").textContent="Bitte mit Strg+C kopieren."}};
+$("gen").onclick=()=>{if($("pw").value&&!confirm("Das Feld hat schon ein Passwort. Durch ein neues ersetzen?"))return;const a="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";const r=crypto.getRandomValues(new Uint32Array(24));let s="";r.forEach((v,i)=>{s+=a[v%a.length];if(i%6===5&&i<23)s+="."});$("pw").value=s;$("show").checked=true;upd();$("out").value="";$("st").textContent="Neues Passwort im Feld. Es gilt erst nach Schritt 2 und 3."};
+$("cpw").onclick=async()=>{try{await navigator.clipboard.writeText($("pw").value);$("st").textContent="Passwort kopiert."}catch(e){$("st").textContent="Kopieren nicht möglich."}};
+$("f").onsubmit=async e=>{e.preventDefault();const pw=$("pw").value;if(pw.length<16){$("st").textContent="Bitte mindestens 16 Zeichen.";return}$("st").textContent="Erzeuge …";$("out").value=JSON.stringify(await RC.makeKeys(pw));made=true;$("st").textContent="Fertig. Jetzt Schritt 3: Schlüsseldatei kopieren und schicken."};
+$("cp").onclick=async()=>{if(!$("out").value){$("st").textContent="Erst Schritt 2 ausführen.";return}try{await navigator.clipboard.writeText($("out").value);$("st").textContent="Schlüsseldatei kopiert. Jetzt im Chat schicken."}catch(e){$("out").select();$("st").textContent="Bitte markierten Text kopieren."}};
 </script></body></html>
