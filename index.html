@@ -133,7 +133,7 @@ dialog::backdrop{background:rgba(16,38,58,.45)}
 .lk.sm{padding:0 8px;background:#fff;border:1px solid #c8d6e5}
 .lk svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .appsBtn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--pc,#0070c0);background:#fff;color:#003463;font:inherit;font-size:13px;font-weight:700;border-radius:18px;padding:6px 14px;cursor:pointer}
-.appsBtn[hidden]{display:none}.appsBtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.appsBtn[hidden]{display:none}a.btn{text-decoration:none}.appsBtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .lkg{display:inline-flex;gap:4px;max-width:100%}.lk.sm{flex:none}.lk svg{flex:none}.lkg .lk:first-child{min-width:0}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);background:#fff;box-shadow:-12px 0 40px rgba(11,35,65,.25);z-index:1000;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .2s}
 .drawer.on{transform:none}.drawer .dh{display:flex;justify-content:space-between;align-items:center;background:var(--pc,#003463)}
@@ -193,7 +193,7 @@ dialog::backdrop{background:rgba(16,38,58,.45)}
     <div><h1>Entwicklungsstatus aller Projekte</h1><p class="sub" id="sub">Wird geladen …</p></div>
     <div class="tools">
       <select class="sel" id="pjSel" aria-label="Projekt wählen" hidden></select>
-      <button class="btn primary" id="neuBtn" type="button">+ Neue Karte</button>
+      <button class="btn primary" id="neuBtn" type="button">+ Neue Karte</button><a class="btn" id="perBtn" hidden target="_blank" rel="noopener">Personen</a><a class="btn primary" id="edBtn" hidden target="_blank" rel="noopener">Bearbeiten und neue Karte</a>
     </div>
   </div>
   <div class="legend" id="legend" role="group" aria-label="Bereich wählen"></div>
@@ -261,7 +261,7 @@ const pjName=r=>r.projekt||"Ohne Projekt";
 const fmt=d=>{const p=String(d||"").slice(0,10).split("-");return p.length===3?`${p[2]}.${p[1]}.`:""};
 const alt=d=>{const t=Date.parse(String(d).slice(0,10));return !isNaN(t)&&Date.now()-t>7*864e5};
 const ini=w=>String(w||"?").split(/\s+/).filter(Boolean).map(x=>x[0]).slice(0,2).join("").toUpperCase()||"?";
-let FARBEN={};
+let FARBEN={},BOARD="";
 const PDEF={stefan:"#0070c0","stefan mikerevic":"#0070c0",claude:"#d9772b"};
 const PPAL=["#16795f","#6a4fa3","#c0393f","#00707f","#a15c00","#3d5a80","#8a3b8f","#5c7f1e"];
 const pKey=n=>String(n||"").trim().toLowerCase();
@@ -327,7 +327,7 @@ $("board").onkeydown=e=>{if(e.key==="Enter"&&!e.target.closest(".lk")){const c=e
 function openDet(r){if(!r)return;const c=colOf(pjName(r),0);const st=ST.find(x=>x.k===stOf(r));$("detT").textContent=r.titel||"Karte";
   $("detB").innerHTML=`<div class="tags"><span class="tag" style="--pb:${c[1]};--pt:${c[2]};--pc:${c[0]}"><i></i>${esc(pjName(r))}</span>${r.bereich?`<span class="ub" style="--pc:${c[0]};--pt:${c[2]}">${esc(r.bereich)}</span>`:""}</div>
   <div><div class="k">Status</div><p>${esc(st?st.n:r.status)}</p></div>${r.stand?`<div><div class="k">Stand</div><p>${esc(r.stand)}</p></div>`:""}${r.naechster?`<div><div class="k">Nächster Schritt</div><p>${esc(r.naechster)}</p></div>`:""}
-  <div><div class="k">Wer ist dran</div><p class="who">${av(r.wer)}${esc(r.wer||"offen")}</p></div><div><div class="k">Geändert</div><p>${esc(fmt(r.geaendert))}</p></div>${lnk(r).length?`<div><div class="k">Apps und Unterlagen</div>${lkV(r)}</div>`:""}`;$("det").showModal()}
+  <div><div class="k">Wer ist dran</div><p class="who">${av(r.wer)}${esc(r.wer||"offen")}</p></div><div><div class="k">Geändert</div><p>${esc(fmt(r.geaendert))}</p></div>${lnk(r).length?`<div><div class="k">Apps und Unterlagen</div>${lkV(r)}</div>`:""}${BOARD?`<div><a class="btn primary" href="${esc(BOARD)}" target="_blank" rel="noopener">Im Board ändern</a><p class="n" style="margin-top:6px;font-size:12.5px;color:#5b6f82">Ändern geht nur mit Stefans Zugang. Die Änderung erscheint hier spätestens nach einer Stunde.</p></div>`:""}`;$("det").showModal()}
 $("detX").onclick=()=>$("det").close();$("detB").onclick=e=>{const g=e.target.closest("[data-get]");if(g){e.preventDefault();getFile(g.dataset.get,g)}};
 function fillDrawer(){const c=pj?colOf(pj,0):["#003463"];$("drawer").style.setProperty("--pc",c[0]);$("drT").textContent="Apps und Unterlagen: "+(pj||"Alle");
   const it=rows.filter(r=>(!pj||pjName(r)===pj)&&lnk(r).length).sort((a,b)=>String(b.geaendert).localeCompare(String(a.geaendert)));
@@ -376,7 +376,7 @@ async function openApp(){$("sub").textContent="App wird geladen und entschlüsse
   const bl=d.mime==="text/markdown"?new Blob([atob(d.b64)],{type:"text/plain;charset=utf-8"}):toBlob(d);if(d.mime==="text/markdown"){const t=new TextDecoder().decode(Uint8Array.from(atob(d.b64),c=>c.charCodeAt(0)));document.open();document.write("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>"+esc(d.file||d.name)+"</title><pre style='white-space:pre-wrap;font:15px/1.5 Arial,sans-serif;max-width:900px;margin:24px auto;padding:0 16px'>"+esc(t)+"</pre>");document.close();return}
   location.replace(URL.createObjectURL(bl))}
 async function load(){const r=await fetch("data.enc.json?ts="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const box=await r.json();let d;try{d=await RC.decrypt(priv,box)}catch(e){throw "key"}
-  rows=d.rows||[];FARBEN=d.farben||{};ready=true;render();const t=new Date(d.t);$("sub").textContent+=`. Aktualisiert ${t.toLocaleDateString("de-DE")} ${t.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}`;if(APP&&!appDone){appDone=true;await openApp()}}
+  rows=d.rows||[];FARBEN=d.farben||{};BOARD=/^https:\/\/claude\.ai\/artifact\/[A-Za-z0-9]+$/.test(d.board||"")?d.board:"";["edBtn","perBtn"].forEach(i=>{$(i).hidden=!BOARD;if(BOARD)$(i).href=BOARD});ready=true;render();const t=new Date(d.t);$("sub").textContent+=`. Aktualisiert ${t.toLocaleDateString("de-DE")} ${t.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}`;if(APP&&!appDone){appDone=true;await openApp()}}
 function showLogin(msg){$("login").hidden=false;$("lMsg").textContent=msg||"";$("lMsg").hidden=!msg;setTimeout(()=>$("lPw").focus(),50)}
 $("lForm").onsubmit=async e=>{e.preventDefault();$("lBtn").disabled=true;$("lBtn").textContent="Prüfe …";
   try{if(!keys)keys=await (await fetch("keys.json",{cache:"no-store"})).json();priv=await RC.unlock(keys,$("lPw").value);
