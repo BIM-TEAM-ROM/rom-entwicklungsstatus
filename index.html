@@ -164,10 +164,11 @@ dialog::backdrop{background:rgba(16,38,58,.45)}
   </div>
 </header>
 <!-- ===== ROM KOPFZEILE HTML ENDE ===== -->
-<div class="login" id="login" hidden><form class="lbox" id="lForm">
+<div class="login" id="login" hidden><form class="lbox" id="lForm" method="post" action="#" autocomplete="on">
   <svg width="84" height="32" style="color:#003463"><use href="#rom-logo"/></svg>
   <h2>ROM Entwicklungsstatus</h2><p>Bitte Passwort eingeben.</p>
-  <input type="password" id="lPw" autocomplete="current-password" aria-label="Passwort" required>
+  <input type="text" name="username" autocomplete="username" value="rom-entwicklungsstatus" tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px">
+  <input type="password" id="lPw" name="password" autocomplete="current-password" aria-label="Passwort" placeholder="Passwort" required>
   <label class="keep"><input type="checkbox" id="lKeep" checked> Auf diesem Gerät merken</label>
   <p class="lmsg" id="lMsg" hidden></p>
   <button class="btn primary" id="lBtn" type="submit">Öffnen</button>
@@ -323,7 +324,7 @@ const IDB=()=>new Promise((ok,no)=>{try{const r=indexedDB.open("romstatus",1);r.
 const idbGet=async()=>{try{const d=await IDB();return await new Promise(ok=>{const q=d.transaction("k").objectStore("k").get("priv");q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}};
 const idbSet=async v=>{try{const d=await IDB();await new Promise(ok=>{const t=d.transaction("k","readwrite");v?t.objectStore("k").put(v,"priv"):t.objectStore("k").delete("priv");t.oncomplete=ok;t.onerror=ok})}catch(e){}};
 let priv=null,keys=null;
-async function load(){const r=await fetch("data.enc.json?ts="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const d=await RC.decrypt(priv,await r.json());
+async function load(){const r=await fetch("data.enc.json?ts="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;const box=await r.json();let d;try{d=await RC.decrypt(priv,box)}catch(e){throw "key"}
   rows=d.rows||[];ready=true;render();const t=new Date(d.t);$("sub").textContent+=`. Aktualisiert ${t.toLocaleDateString("de-DE")} ${t.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}`}
 function showLogin(msg){$("login").hidden=false;$("lMsg").textContent=msg||"";$("lMsg").hidden=!msg;setTimeout(()=>$("lPw").focus(),50)}
 $("lForm").onsubmit=async e=>{e.preventDefault();$("lBtn").disabled=true;$("lBtn").textContent="Prüfe …";
@@ -332,8 +333,9 @@ $("lForm").onsubmit=async e=>{e.preventDefault();$("lBtn").disabled=true;$("lBtn
   catch(x){showLogin(priv?"Daten konnten nicht geladen werden.":"Passwort stimmt nicht.");priv=null}
   finally{$("lBtn").disabled=false;$("lBtn").textContent="Öffnen"}};
 $("logoutBtn").onclick=async()=>{await idbSet(null);priv=null;rows=[];ready=false;render();$("acct").hidden=true;showLogin("Abgemeldet.")};
-(async()=>{priv=await idbGet();if(!priv)return showLogin();try{await load()}catch(e){priv=null;showLogin("Bitte neu anmelden.")}})();
-setInterval(()=>{if(priv&&document.visibilityState==="visible")load().catch(()=>{})},300000);
+(async()=>{priv=await idbGet();if(!priv)return showLogin();try{await load()}catch(e){if(e==="key")return relog();priv=null;showLogin("Daten konnten nicht geladen werden.")}})();
+const relog=async()=>{await idbSet(null);priv=null;keys=null;rows=[];ready=false;render();showLogin("Das Passwort wurde geändert. Bitte mit dem neuen Passwort anmelden.")};
+setInterval(()=>{if(priv&&document.visibilityState==="visible")load().catch(e=>{if(e==="key")relog()})},300000);
 }
 </script>
 </body></html>
