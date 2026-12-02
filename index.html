@@ -119,6 +119,7 @@ dialog::backdrop{background:rgba(16,38,58,.45)}
 .dots i.on{background:var(--rom)}
 @media(min-width:1500px){.board{overflow-x:visible;flex-wrap:nowrap}.col{flex:1 1 0}}
 @media(max-width:600px){.legend{padding-inline:16px;flex-wrap:nowrap;overflow-x:auto}.lg{flex:none}.head{padding-inline:16px}.board{padding-inline:16px;scroll-padding-left:16px;gap:10px}.col{flex:0 0 calc(100vw - 48px)}.two{grid-template-columns:1fr}.dots{display:flex}.hint{padding-inline:16px}}
+.sbox{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:#fff;min-width:230px}.sbox svg{width:17px;height:17px;flex:none;stroke:#5b6f82;fill:none;stroke-width:2;stroke-linecap:round}.sbox input{border:0;outline:0;background:transparent;font-size:15px;color:var(--text);width:100%;min-width:0}.sbox:focus-within{border-color:#0070c0;box-shadow:0 0 0 3px rgba(0,112,192,.15)}.card mark{background:#ffe58a;color:inherit;border-radius:2px;padding:0 1px}@media(max-width:600px){.sbox{flex:1 1 100%;min-width:0}}@media print{.sbox{display:none}}
 @media print{.board{flex-wrap:wrap;overflow:visible}.tools{display:none}.card{break-inside:avoid}}
 .login{position:fixed;inset:0;z-index:200;background:#eef3f8;display:flex;align-items:center;justify-content:center;padding:16px}
 .lbox{background:#fff;border:1px solid #dbe4ed;border-radius:12px;box-shadow:0 20px 50px rgba(11,35,65,.15);padding:28px;width:min(380px,100%);display:grid;gap:12px}
@@ -192,6 +193,7 @@ dialog::backdrop{background:rgba(16,38,58,.45)}
   <div class="head">
     <div><h1>Entwicklungsstatus aller Projekte</h1><p class="sub" id="sub">Wird geladen …</p></div>
     <div class="tools">
+      <label class="sbox" title="Karten durchsuchen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg><input id="q" type="search" placeholder="Suchen, z. B. Dalux" aria-label="Karten durchsuchen" autocomplete="off"></label>
       <select class="sel" id="pjSel" aria-label="Projekt wählen" hidden></select>
       <button class="btn primary" id="neuBtn" type="button">+ Neue Karte</button><a class="btn" id="perBtn" hidden target="_blank" rel="noopener">Personen</a><a class="btn primary" id="edBtn" hidden target="_blank" rel="noopener">Bearbeiten und neue Karte</a>
     </div>
@@ -255,6 +257,9 @@ const PC=[["#5b6f82","#eef2f6","#2c4357"],["#c4532d","#fbe9e2","#8f3a1d"],["#2b7
 const colOf=(p,i)=>{const b=BER.find(x=>x[0].test(p));return b?b.slice(1):PC[i%PC.length]};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
+let q="";const qw=()=>q.split(/\s+/).filter(Boolean);
+const hit=r=>{const t=[r.titel,r.stand,r.naechster,r.wer,r.projekt,r.bereich,...(Array.isArray(r.links)?r.links.map(l=>l&&l.t):[])].map(v=>String(v??"").toLowerCase()).join(" ");return qw().every(w=>t.includes(w))};
+const hl=s=>{const e=esc(s),ws=qw().map(w=>esc(w).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));return ws.length?e.replace(new RegExp("("+ws.join("|")+")","gi"),"<mark>$1</mark>"):e};
 let rows=[],pj="",col=null,editId=null,ready=false,dragId=null;
 try{pj=localStorage.getItem("romst_pj")||""}catch(e){}
 const pjName=r=>r.projekt||"Ohne Projekt";
@@ -290,18 +295,18 @@ function render(){
   $("pjListe").innerHTML=pjs.map(p=>`<option value="${esc(p)}">`).join("");
   $("pageTitle").textContent=pj||"Alle Projekte";
   {const n=pj?rows.filter(r=>pjName(r)===pj).reduce((k,r)=>k+lnk(r).length,0):0;const lg=$("legend");if(pj&&n){const c=pcol[pj];lg.insertAdjacentHTML("beforeend",`<button class="appsBtn" id="appsBtn" type="button" style="--pc:${c[0]}">${ICO_OPEN}Apps und Unterlagen (${n})</button>`)}if($("drawer").classList.contains("on"))fillDrawer()}
-  const vis=rows.filter(r=>!pj||pjName(r)===pj);
+  const vis=rows.filter(r=>q?hit(r):(!pj||pjName(r)===pj));
   const offen=vis.filter(r=>r.status!=="erledigt").length,mich=vis.filter(r=>r.status==="mich").length;
-  $("sub").textContent=!ready?"Wird geladen …":`${offen} offen, ${mich} ${mich===1?"wartet":"warten"} auf Stefan Mikerevic`;
+  $("sub").textContent=!ready?"Wird geladen …":q?`${vis.length} Treffer für „${q}“ in allen Projekten`:`${offen} offen, ${mich} ${mich===1?"wartet":"warten"} auf Stefan Mikerevic`;
   $("board").innerHTML=ST.map(s=>{
     const a=vis.filter(r=>stOf(r)===s.k).sort((x,y)=>String(y.geaendert).localeCompare(String(x.geaendert)));
     return`<section class="col${s.k==="erledigt"?" done":""}" data-s="${s.k}" style="--c:${s.c}" aria-label="${s.n}">
       <div class="colh"><span class="dot"></span>${s.n}<span class="n">${a.length}</span></div>
       ${a.map(r=>{const c=pcol[pjName(r)];return`<article class="card" tabindex="0" draggable="false" data-id="${esc(r.id)}" style="--pc:${c[0]};--pb:${c[1]};--pt:${c[2]}">
         <div class="tags"><span class="tag"><i></i>${esc(pjName(r))}</span>${r.bereich?`<span class="ub">${esc(r.bereich)}</span>`:""}</div>
-        <h3>${esc(r.titel)}</h3>
-        ${r.stand?`<p>${esc(r.stand)}</p>`:""}
-        ${r.naechster&&s.k!=="erledigt"?`<div class="nx">${esc(r.naechster)}</div>`:""}
+        <h3>${hl(r.titel)}</h3>
+        ${r.stand?`<p>${hl(r.stand)}</p>`:""}
+        ${r.naechster&&s.k!=="erledigt"?`<div class="nx">${hl(r.naechster)}</div>`:""}
         ${lkV(r)}
         <div class="cf"><span class="who">${av(r.wer)}${esc(r.wer||"offen")}</span><span class="${alt(r.geaendert)&&!["erledigt","pausiert"].includes(s.k)?"alt":""}">${fmt(r.geaendert)}</span></div>
       </article>`}).join("")||(ready?`<div class="emptyc">Keine Karten</div>`:"")}
@@ -309,6 +314,7 @@ function render(){
     </section>`}).join("");
   $("dots").innerHTML=ST.map((s,i)=>`<i${i===0?' class="on"':""}></i>`).join("");
 }
+$("q").oninput=e=>{q=e.target.value.trim().toLowerCase();render()};$("q").onkeydown=e=>{if(e.key==="Escape"){e.target.value="";q="";render()}};
 $("pjSel").onchange=e=>{pj=e.target.value;try{localStorage.setItem("romst_pj",pj)}catch(x){}render()};
 $("legend").onclick=e=>{const b=e.target.closest(".lg");if(!b)return;pj=b.dataset.p;try{localStorage.setItem("romst_pj",pj)}catch(x){}render()};
 $("board").addEventListener("scroll",()=>{const b=$("board"),w=b.querySelector(".col")?.offsetWidth||1,i=Math.round(b.scrollLeft/(w+10));[...$("dots").children].forEach((d,j)=>d.className=j===i?"on":"")},{passive:true});
