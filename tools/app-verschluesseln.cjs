@@ -12,4 +12,4 @@ const obj={t:new Date().toISOString(),name,file:path.basename(src),mime};if(mime
 const rel=`apps/${ber}/${name}.enc.json`;fs.mkdirSync(path.join(root,"apps",ber),{recursive:true});
 fs.writeFileSync(path.join(root,rel),JSON.stringify(await RC.encrypt(keys,obj)));
 const mb=fs.statSync(path.join(root,rel)).size/1048576;if(mb>90){fs.unlinkSync(path.join(root,rel));console.error("Zu groß für GitHub ("+mb.toFixed(1)+" MB)");process.exit(2)}
-console.log("Abgelegt: "+rel+" ("+mb.toFixed(1)+" MB)\nLink für die Karte: https://bim-team-rom.github.io/rom-entwicklungsstatus/#app="+rel)})();
+console.log("Abgelegt: "+rel+" ("+mb.toFixed(1)+" MB)\nLink für die Karte: https://stefanmikerevic7.github.io/rom-entwicklungsstatus/#app="+rel)})();
